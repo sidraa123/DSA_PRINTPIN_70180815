@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PrintPIN - Print it. Then it's gone.</title>
+<style>
+:root{--bg:#100d0c;--panel:#ffffff0a;--line:#ffffff1f;--text:#f5f2ee;--muted:#a8a29e;--or:#f97316;--or2:#fb923c}
+*{box-sizing:border-box}html{scroll-behavior:smooth;color-scheme:dark}
+body{margin:0;background:radial-gradient(900px 500px at 80% -10%,#f9731620,transparent),var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+nav{display:flex;align-items:center;gap:22px;padding:18px 0}
+nav .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;margin-right:auto}
+nav .logo svg{width:30px;height:30px}
+nav .lnk{font-size:14px;color:var(--muted)}
+.pill{padding:9px 16px;border-radius:10px;font-weight:600;font-size:14px;border:1px solid var(--line)}
+.pill.or{background:var(--text);color:#111;border:0}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:center;padding:56px 0 70px}
+.eyebrow{color:var(--or);font-weight:700;font-size:13px}
+h1{font-size:clamp(44px,8vw,84px);line-height:.98;letter-spacing:-2.5px;margin:14px 0 18px}
+h1 em{font:italic 400 1.08em "Iowan Old Style",Georgia,serif;color:var(--or);letter-spacing:-1px}
+.lead{color:#d6d3d1;max-width:460px;font-size:16px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0 10px}
+.btn{display:block;padding:13px 20px;border:0;border-radius:10px;font:600 15px inherit;font-family:inherit;color:#1a0e04;background:linear-gradient(135deg,var(--or),var(--or2));cursor:pointer;text-align:center}
+.btn.alt{background:var(--panel);color:var(--text);border:1px solid var(--line)}
+.small{font-size:13px;color:var(--muted)}
+.receipt{background:#f4f1ec;color:#1c1917;border-radius:12px;padding:18px;max-width:300px;margin:0 0 22px auto;box-shadow:0 20px 60px #0008;transform:rotate(2deg)}
+.receipt .r{display:flex;justify-content:space-between;font-size:13px;color:#78716c}
+.receipt .n{font:500 52px ui-monospace,Menlo,monospace;letter-spacing:4px;margin:6px 0}
+.mini{display:grid;gap:14px;margin-left:auto;max-width:300px}
+.mini b{display:block;font-size:15px}.mini i{font-style:normal;color:var(--or);font-size:11px;font-weight:700}
+.mini span{font-size:13px;color:var(--muted)}
+section{padding:46px 0;border-top:1px solid var(--line)}
+section h2{font-size:clamp(32px,5vw,48px);letter-spacing:-1.2px;margin:0 0 22px}
+.grid{display:grid;grid-template-columns:.8fr 1.4fr;gap:40px;align-items:start}
+.steps{list-style:none;padding:0;margin:0 0 18px}
+.steps li{display:flex;align-items:center;gap:12px;margin:0 0 16px;color:#d6d3d1}
+.steps li span{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:13px}
+.steps li:first-child span{border-color:var(--or);color:var(--or)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+.seg{display:flex;background:#0000004d;border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;padding:10px 8px;border:0;border-radius:8px;background:transparent;color:var(--muted);font:600 14px inherit;font-family:inherit;cursor:pointer}
+.seg button.on{background:#ffffff26;color:var(--text)}
+.drop{display:block;border:1.5px dashed var(--line);border-radius:14px;padding:30px 14px;text-align:center;margin:14px 0;cursor:pointer;color:var(--muted);font-size:13px}
+.drop.over{border-color:var(--or);background:#f9731614}
+.drop b{display:block;color:var(--text);font-size:15px;margin-bottom:4px}
+.drop input{display:none}
+.names{color:var(--or2);margin-top:6px;word-break:break-all}
+h3{font-size:16px;margin:18px 0 10px}
+label.l{display:block;font-size:12px;color:var(--muted);margin:0 0 6px}
+.three{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:12px}
+.step{display:flex;align-items:center;background:#0000004d;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.step button{width:40px;border:0;background:transparent;color:var(--text);font-size:18px;padding:10px;cursor:pointer}
+.step input{width:100%;border:0;background:transparent;color:var(--text);text-align:center;font-size:15px;font-weight:700;outline:none;-moz-appearance:textfield}
+.mt{margin-top:14px}
+#out{margin-top:16px;padding:16px;background:#f9731615;border:1px solid #f9731640;border-radius:14px}
+.pin{font:700 54px ui-monospace,Menlo,monospace;letter-spacing:12px;text-align:center;color:var(--or2);padding-left:12px}
+.msg{text-align:center;margin-top:8px;color:var(--muted);font-size:14px}
+.err{color:#f87171}
+.hide{display:none!important}
+#pinIn{width:100%;text-align:center;font:700 32px ui-monospace,Menlo,monospace;letter-spacing:16px;padding:14px 14px 14px 30px;color:var(--text);background:#0000004d;border:1px solid var(--line);border-radius:12px;outline:none}
+#pinIn:focus{border-color:var(--or)}
+.chips{margin-top:14px}
+.chips span{display:inline-block;background:#f9731620;color:var(--or2);border-radius:20px;padding:4px 12px;margin:3px 3px 0 0;font-size:13px;font-weight:600}
+.file{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px}
+.file img{max-width:100%;border-radius:8px;margin-top:8px}
+.file b{word-break:break-all;font-size:14px}
+.file .btn{margin-top:8px;padding:11px}
+footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-size:13px;text-align:center}
+@media(max-width:860px){.hero,.grid{grid-template-columns:1fr}.receipt,.mini{margin-left:0}nav .lnk{display:none}.three{grid-template-columns:1fr 1fr}.three>:first-child{grid-column:1/-1}}
+</style></head><body>
+<div class="wrap">
+<nav>
+  <a class="logo" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="#f5f2ee" stroke-width="2.4"/><path d="M10 22 22 10" stroke="#f97316" stroke-width="2.6" stroke-linecap="round"/><circle cx="11" cy="11" r="2.4" fill="#f5f2ee"/><circle cx="21" cy="21" r="2.4" fill="#f5f2ee"/></svg>PrintPIN</a>
+  <a class="lnk" href="#send">How it works</a><a class="lnk" href="#shop">For print shops</a>
+  <a class="pill" href="#shop">Enter PIN</a><a class="pill or" href="#send">Send a file</a>
+</nav>
+<header class="hero" id="top">
+  <div>
+    <div class="eyebrow">Private printing</div>
+    <h1>Print it.<br>Then it's<br><em>gone.</em></h1>
+    <p class="lead">Send a CNIC, bank statement or contract to any print shop with a 4-digit PIN. They print it once. Then it is deleted from our servers.</p>
+    <div class="cta"><a class="btn" href="#send">Send a file &rarr;</a><a class="btn alt" href="#shop">I have a PIN</a></div>
+    <div class="small">Free for senders. No account needed.</div>
+  </div>
+  <div>
+    <div class="receipt"><div class="r"><span>PrintPIN</span><span>Ali Photostat</span></div>
+      <div class="r" style="margin-top:12px"><span>PIN</span></div><div class="n">4817</div>
+      <div class="r"><span>00:00</span><span style="color:#c2410c">Burned</span></div></div>
+    <div class="mini">
+      <div><i>01</i><b>Drop your file</b><span>On your phone, in seconds.</span></div>
+      <div><i>02</i><b>Share the PIN</b><span>Say it at the counter.</span></div>
+      <div><i>03</i><b>Printed, then gone</b><span>Deleted after one print.</span></div>
+    </div>
+  </div>
+</header>
+
+<section id="send"><div class="grid">
+  <div><h2>Send a file</h2>
+    <ul class="steps"><li><span>1</span>Add files</li><li><span>2</span>Print settings</li><li><span>3</span>Get your PIN</li><li><span>4</span>Printed and gone</li></ul>
+    <p class="small">Files stay for the time you choose, or until they are printed.</p></div>
+  <div class="card">
+    <input type="hidden" id="kind" value="document">
+    <div class="seg" data-for="kind"><button type="button" data-v="document" class="on">Document</button><button type="button" data-v="cnic">ID card</button><button type="button" data-v="photo">Photos</button><button type="button" data-v="share">Share</button></div>
+    <div id="multi"><label class="drop"><input type="file" id="files" multiple accept="image/*,application/pdf">
+      <b>Drag files here or click to choose</b>Up to 5 files, about 650 KB each<div class="names" id="names"></div></label></div>
+    <div id="cnicBox" class="hide">
+      <label class="drop"><input type="file" id="front" accept="image/*"><b>ID card front</b>Click to choose<div class="names" id="nf"></div></label>
+      <label class="drop"><input type="file" id="back" accept="image/*"><b>ID card back</b>Click to choose<div class="names" id="nb"></div></label>
+    </div>
+    <h3>Print settings</h3>
+    <div class="three" id="setRow">
+      <div><label class="l">Colour</label><input type="hidden" id="color" value="bw"><div class="seg" data-for="color"><button type="button" data-v="color">Colour</button><button type="button" data-v="bw" class="on">B&amp;W</button></div></div>
+      <div id="sidesBox"><label class="l">Sides</label><input type="hidden" id="sides" value="single"><div class="seg" data-for="sides"><button type="button" data-v="single" class="on">1-sided</button><button type="button" data-v="double">2-sided</button></div></div>
+      <div><label class="l">Copies</label><div class="step"><button type="button" onclick="step(-1)">&minus;</button><input id="copies" type="number" value="1" min="1" max="50"><button type="button" onclick="step(1)">+</button></div></div>
+    </div>
+    <div class="mt" id="paperRow"><label class="l">Paper</label><input type="hidden" id="paper" value="A4"><div class="seg" data-for="paper"><button type="button" data-v="A4" class="on">A4</button><button type="button" data-v="Letter">Letter</button><button type="button" data-v="Legal">Legal</button></div></div>
+    <div class="mt hide" id="shareOpt"><label class="l">Downloads</label><input type="hidden" id="once" value="1"><div class="seg" data-for="once"><button type="button" data-v="1" class="on">One time only</button><button type="button" data-v="0">Until it expires</button></div></div>
+    <div class="mt"><label class="l">Expires in</label><input type="hidden" id="mins" value="30"><div class="seg" data-for="mins"><button type="button" data-v="10">10 min</button><button type="button" data-v="30" class="on">30 min</button><button type="button" data-v="60">1 hour</button></div></div>
+    <button class="btn mt" style="width:100%" onclick="upload()">Get a 4-digit PIN</button>
+    <div id="out" class="hide"><div class="pin" id="pin"></div><div class="msg" id="left"></div><div class="msg">Give this PIN to the shop. It works once.</div></div>
+    <div class="msg" id="m1"></div>
+  </div>
+</div></section>
+
+<section id="shop"><div class="grid">
+  <div><h2>Print shop</h2><p class="small">Enter the customer's PIN to receive the job. Files are deleted from the server as soon as they are read.</p></div>
+  <div class="card">
+    <input id="pinIn" inputmode="numeric" maxlength="4" placeholder="----">
+    <div class="msg" id="devHint"></div>
+    <button class="btn mt" style="width:100%" onclick="download()">Get files</button>
+    <div class="msg" id="m2"></div>
+    <div id="job" class="hide">
+      <div class="chips" id="chips"></div><div id="list"></div>
+      <button class="btn mt" id="printAll" onclick="printFiles(received, jobSettings)">Print all</button>
+      <button class="btn alt mt" id="saveAllBtn" onclick="saveAll()">Save all to device</button>
+      <div class="msg">Do not refresh this page. The files are already deleted from the server.</div>
+    </div>
+  </div>
+</div></section>
+</div>
+<footer>PrintPIN. Sent over HTTPS, expires automatically, deleted after use.</footer>
+<script>
+const $ = id => document.getElementById(id);
+function msg(id, text, err){ $(id).textContent = text; $(id).className = "msg" + (err ? " err" : ""); }
+function kindChange(){
+  const k = $("kind").value, c = k === "cnic", sh = k === "share";
+  $("cnicBox").classList.toggle("hide", !c);
+  $("multi").classList.toggle("hide", c);
+  $("paperRow").classList.toggle("hide", c || sh);
+  $("setRow").classList.toggle("hide", sh);
+  $("sidesBox").classList.toggle("hide", c);
+  $("shareOpt").classList.toggle("hide", !sh);
+  $("files").accept = sh ? "" : "image/*,application/pdf";
+}
+document.querySelectorAll(".seg").forEach(g => g.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  g.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+  $(g.dataset.for).value = b.dataset.v;
+  if (g.dataset.for === "kind") kindChange();
+}));
+function step(d){ const i = $("copies"); i.value = Math.min(50, Math.max(1, (+i.value || 1) + d)); }
+function wire(input, names){
+  const inp = $(input), z = inp.parentElement;
+  const show = () => { $(names).textContent = [...inp.files].map(f => f.name).join(", "); };
+  inp.addEventListener("change", show);
+  ["dragover", "dragenter"].forEach(ev => z.addEventListener(ev, e => { e.preventDefault(); z.classList.add("over"); }));
+  ["dragleave", "drop"].forEach(ev => z.addEventListener(ev, () => z.classList.remove("over")));
+  z.addEventListener("drop", e => { e.preventDefault(); inp.files = e.dataTransfer.files; show(); });
+}
+wire("files", "names"); wire("front", "nf"); wire("back", "nb");
+
+function toBase64(blob){
+  return new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result.split(",")[1]); f.readAsDataURL(blob); });
+}
+async function shrink(file, max = 1600){
+  if (!file.type.startsWith("image/")) return file;
+  const img = await createImageBitmap(file);
+  const s = Math.min(1, max / Math.max(img.width, img.height));
+  const c = document.createElement("canvas");
+  c.width = img.width * s; c.height = img.height * s;
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  return new Promise(r => c.toBlob(r, "image/jpeg", 0.75));
+}
+
+async function composeCnic(front, back, gray){
+  const W = 1240, H = 1754, CW = 1000, CH = 631;
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d");
+  x.fillStyle = "#fff"; x.fillRect(0, 0, W, H);
+  if (gray) x.filter = "grayscale(1)";
+  const put = async (file, y) => {
+    const img = await createImageBitmap(file);
+    const s = Math.min(CW / img.width, CH / img.height);
+    const w = img.width * s, h = img.height * s;
+    x.drawImage(img, (W - w) / 2, y + (CH - h) / 2, w, h);
+  };
+  await put(front, 220);
+  await put(back, 220 + CH + 140);
+  return new Promise(r => c.toBlob(r, "image/jpeg", 0.8));
+}
+
+let timer;
+async function upload(){
+  const kind = $("kind").value;
+  const gray = $("color").value === "bw";
+  msg("m1", "Preparing...");
+  try {
+    let files = [];
+    if (kind === "cnic") {
+      const fr = $("front").files[0], bk = $("back").files[0];
+      if (!fr || !bk) return msg("m1", "Choose both CNIC front and back", true);
+      const blob = await composeCnic(fr, bk, gray);
+      files.push({ name: "cnic.jpg", type: "image/jpeg", data: await toBase64(blob) });
+    } else {
+      const list = [...$("files").files];
+      if (!list.length) return msg("m1", "Choose at least one file", true);
+      if (list.length > 5) return msg("m1", "Maximum 5 files", true);
+      for (const f of list) {
+        const blob = await shrink(f);
+        const name = blob === f ? f.name : f.name.replace(/\.\w+$/, "") + ".jpg";
+        files.push({ name, type: blob.type, data: await toBase64(blob) });
+      }
+    }
+    msg("m1", "Uploading...");
+    const settings = {
+      kind, once: kind === "share" ? $("once").value === "1" : true, copies: $("copies").value, color: $("color").value,
+      paper: kind === "cnic" ? "A4" : $("paper").value,
+      sides: kind === "cnic" ? "single" : $("sides").value
+    };
+    const r = await fetch("/api/upload", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ files, settings, minutes: $("mins").value })
+    });
+    const j = await r.json().catch(() => ({ error: "Server returned " + r.status + ". The API is missing or the file is too big." }));
+    if (!r.ok) return msg("m1", j.error, true);
+    msg("m1", "");
+    $("pin").textContent = j.pin; $("out").classList.remove("hide");
+    let t = j.expiresInSeconds; clearInterval(timer);
+    timer = setInterval(() => {
+      t--; $("left").textContent = t > 0 ? `Expires in ${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}` : "Expired";
+      if (t <= 0) clearInterval(timer);
+    }, 1000);
+  } catch(e){ msg("m1", "Upload failed: " + e.message + " (open the deployed link, not the file)", true); }
+}
+
+const isMobile = /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent)
+  || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform)) || matchMedia("(pointer:coarse)").matches;
+$("devHint").textContent = isMobile ? "Mobile: you can print or save to device" : "Computer: print only";
+
+let received = [], jobSettings = {};
+function blobUrl(f){
+  const bytes = Uint8Array.from(atob(f.data), c => c.charCodeAt(0));
+  return URL.createObjectURL(new Blob([bytes], { type: f.type }));
+}
+function save(f){
+  const a = document.createElement("a");
+  a.href = blobUrl(f); a.download = f.name; a.click();
+}
+function saveAll(){ received.forEach((f, i) => setTimeout(() => save(f), i * 400)); }
+
+function frame(){
+  const f = document.createElement("iframe");
+  f.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0";
+  document.body.appendChild(f); return f;
+}
+function printImages(imgs, s){
+  const f = frame(), d = f.contentDocument;
+  const size = { A4: "A4", Letter: "letter", Legal: "legal" }[s.paper] || "A4";
+  d.open();
+  d.write(`<style>@page{size:${size};margin:10mm}body{margin:0}img{display:block;max-width:100%;max-height:270mm;margin:0 auto;page-break-after:always;${s.color === "bw" ? "filter:grayscale(1)" : ""}}img:last-child{page-break-after:auto}</style>`
+    + imgs.map(i => `<img src="${blobUrl(i)}">`).join(""));
+  d.close();
+  Promise.all([...d.images].map(im => im.decode ? im.decode().catch(() => {}) : 0))
+    .then(() => { f.contentWindow.focus(); f.contentWindow.print(); });
+}
+function printPdf(file){
+  const f = frame(), url = blobUrl(file);
+  f.onload = () => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch(e){ window.open(url); } };
+  f.src = url;
+}
+function printFiles(list, s){
+  const imgs = list.filter(f => f.type.startsWith("image/"));
+  const pdfs = list.filter(f => f.type === "application/pdf");
+  if (!imgs.length && !pdfs.length) return msg("m2", "This file type can't be printed", true);
+  if (imgs.length) printImages(imgs, s);
+  pdfs.forEach((f, i) => setTimeout(() => printPdf(f), 800 * (i + 1)));
+}
+
+async function download(){
+  const pin = $("pinIn").value.trim();
+  msg("m2", "Checking...");
+  try {
+    const r = await fetch("/api/download", {
+      method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ pin })
+    });
+    const j = await r.json().catch(() => ({ error: "Server returned " + r.status + ". The API is missing or the file is too big." }));
+    if (!r.ok) return msg("m2", j.error, true);
+    received = j.files; const s = jobSettings = j.settings;
+    const share = s.kind === "share";
+    const canPrint = !share, canSave = share || isMobile;
+    const kinds = { document: "Document", cnic: "CNIC front + back", photo: "Photos", share: "File share" };
+    const tags = [kinds[s.kind]];
+    if (!share) tags.push(`${s.copies} cop${s.copies > 1 ? "ies" : "y"}`,
+      s.color === "bw" ? "Black and white" : "Color", s.paper, s.sides === "double" ? "Double-sided" : "Single-sided");
+    $("chips").innerHTML = "";
+    tags.forEach(t => { const sp = document.createElement("span"); sp.textContent = t; $("chips").appendChild(sp); });
+    $("list").innerHTML = "";
+    received.forEach(f => {
+      const d = document.createElement("div"); d.className = "file";
+      const b = document.createElement("b"); b.textContent = f.name; d.appendChild(b);
+      if (f.type.startsWith("image/")) { const im = document.createElement("img"); im.src = blobUrl(f); d.appendChild(im); }
+      const add = (label, cls, fn) => { const bt = document.createElement("button"); bt.className = "btn " + cls; bt.textContent = label; bt.onclick = fn; d.appendChild(bt); };
+      if (canPrint) add("Print", "", () => printFiles([f], s));
+      if (canSave) add("Save to device", "alt", () => save(f));
+      $("list").appendChild(d);
+    });
+    $("printAll").classList.toggle("hide", !canPrint || received.length < 2);
+    $("saveAllBtn").classList.toggle("hide", !canSave || received.length < 2);
+    $("job").classList.remove("hide");
+    msg("m2", `${received.length} file(s) received`);
+    $("pinIn").value = "";
+  } catch(e){ msg("m2", "Download failed: " + e.message, true); }
+}
+</script>
+</body></html>
