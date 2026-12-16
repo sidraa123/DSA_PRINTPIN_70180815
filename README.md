@@ -1,5 +1,16 @@
 # PrintPIN – Smart PIN-Based File Sharing
 
+## Group Members
+
+| No. | Name | Registration No. |
+|---:|---|---:|
+| 1 | Muhammad Awais | 70181441 |
+| 2 | Sidra Azhar | 70180815 |
+| 3 | Noreen Nasir | 70180385 |
+
+---
+
+
 **Share Files, Not Numbers!**
 
 PrintPIN is a web-based file-sharing project designed to let a sender share a file through a PIN instead of exchanging phone numbers or other personal contact details.
