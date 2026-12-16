@@ -89,4 +89,4 @@ These structures come from Redis and JavaScript. I did not write them by hand in
 
 ## Author
 
-Awais Mirza
+Muhammad Awais-Noreen Nasir-Sidra Azhar
